@@ -369,10 +369,7 @@ if modulo == "Control de Plazos y Alertas" and df is not None:
         - 🔴 **Recepción prolongada**:  
           Expedientes con **más de 30 días hábiles** en etapa de recepción.
 
-        - ⚪ **Cerrado / No aplica**:  
-          Expedientes que ya no se encuentran en etapa de recepción,  
-          por haber sido admitidos, no admitidos, derivados o concluidos,  
-          por lo que no corresponde el cómputo de días ni la generación de alertas.
+        
         """)
 
     # ===== COLUMNA DERECHA: SOLO EL GRÁFICO =====
@@ -406,12 +403,31 @@ if modulo == "Control de Plazos y Alertas" and df is not None:
             "🔴 Recepción prolongada": "Recepción prolongada"
         }
 
+        
+
+
+        # 🎨 Mapa de colores institucional por alerta
+        color_map = {
+            "🟢 Dentro de plazo": "#2ecc71",
+            "🟡 Próximo a vencer": "#f1c40f",
+            "🔴 Recepción prolongada": "#e74c3c"
+        }
+
+        colors = [color_map[i] for i in conteo.index]
+
         ax.pie(
             conteo.values,
             labels=[labels_map[i] for i in conteo.index],
             autopct="%1.0f%%",
-            startangle=90
+            startangle=90,
+            colors=colors,
+            wedgeprops={"edgecolor": "white", "linewidth": 1}
         )
+
+
+
+
+
 
         ax.axis("equal")
         st.pyplot(fig)
@@ -580,8 +596,7 @@ if modulo == "Control de Plazos y Alertas" and df is not None:
             - 🔴 **Evaluación prolongada**:  
             Más de **80 días hábiles**.
 
-            - ⚪ **No aplica**:  
-            Expedientes no sujetos a evaluación.
+            
             """)
 
         with col_grafico_eval:
@@ -610,12 +625,47 @@ if modulo == "Control de Plazos y Alertas" and df is not None:
                 "🔴 Evaluación prolongada": "Evaluación prolongada"
             }
 
+
+
+
+
+            # 🎨 Mapeo limpio de etiquetas (sin emojis)
+            labels_map_eval = {
+                "🟢 Evaluación dentro de plazo": "Dentro de plazo",
+                "🟡 Evaluación próxima a vencer": "Próxima a vencer",
+                "🔴 Evaluación prolongada": "Evaluación prolongada"
+            }
+
+            # 🎨 Mapa de colores institucional por alerta
+            color_map_eval = {
+                "🟢 Evaluación dentro de plazo": "#2ecc71",   # Verde
+                "🟡 Evaluación próxima a vencer": "#f1c40f",  # Amarillo
+                "🔴 Evaluación prolongada": "#e74c3c"         # Rojo
+            }
+
+            # Lista dinámica según categorías presentes
+            colors_eval = [color_map_eval[i] for i in conteo_eval.index]
+
             ax.pie(
                 conteo_eval.values,
-                labels=[labels_map[i] for i in conteo_eval.index],
+                labels=[labels_map_eval[i] for i in conteo_eval.index],
                 autopct="%1.0f%%",
-                startangle=90
+                startangle=90,
+                colors=colors_eval,
+                wedgeprops={"edgecolor": "white", "linewidth": 1}
             )
+
+
+
+
+
+
+
+
+
+
+
+
 
             ax.axis("equal")
             st.pyplot(fig)
@@ -650,8 +700,6 @@ if modulo == "Control de Plazos y Alertas" and df is not None:
     resumen_auditor = (
         df_f.groupby("NOMBRE DEL AUDITOR")
         .agg(
-            Total_expedientes=("EXPEDIENTE", "count"),
-            Recepcion_activa=("ESTADO ETAPA RECEPCIÓN", lambda x: (x == "EN PROCESO").sum()),
             Recepcion_en_plazo=("ALERTA RECEPCIÓN", lambda x: (x == "🟢 Dentro de plazo").sum()),
             Recepcion_proxima_vencer=("ALERTA RECEPCIÓN", lambda x: (x == "🟡 Próximo a vencer").sum()),
             Recepcion_prolongada=("ALERTA RECEPCIÓN", lambda x: (x == "🔴 Recepción prolongada").sum())
@@ -671,8 +719,7 @@ if modulo == "Control de Plazos y Alertas" and df is not None:
     resumen_evaluacion_auditor = (
         df_f.groupby("NOMBRE DEL AUDITOR")
         .agg(
-            Total_expedientes=("EXPEDIENTE", "count"),
-            Evaluaciones_activas=("ALERTA EVALUACIÓN", lambda x: (x != "NO APLICA").sum()),
+            
             Dentro_de_plazo=("ALERTA EVALUACIÓN", lambda x: (x == "🟢 Evaluación dentro de plazo").sum()),
             Proximo_a_vencer=("ALERTA EVALUACIÓN", lambda x: (x == "🟡 Evaluación próxima a vencer").sum()),
             Evaluacion_prolongada=("ALERTA EVALUACIÓN", lambda x: (x == "🔴 Evaluación prolongada").sum())
